@@ -20,9 +20,8 @@
 
 namespace PSX\Api\Generator\Client;
 
-use PSX\Api\SpecificationInterface;
+use PSX\Api\Generator\Client\Dto\Context;
 use PSX\Schema;
-use PSX\Schema\Generator\Code\Chunks;
 use PSX\Schema\GeneratorInterface;
 
 /**
@@ -34,21 +33,6 @@ use PSX\Schema\GeneratorInterface;
  */
 class TypeScript extends LanguageAbstract
 {
-    public function generate(SpecificationInterface $specification): Chunks
-    {
-        $chunks = new Chunks();
-        foreach (parent::generate($specification)->getChunks() as $file => $code) {
-            // only the client, tag and exception classes use the client library, all other files are types
-            if (is_string($code) && str_contains($code, 'from "sdkgen-client"')) {
-                $code = $this->cleanImports($code);
-            }
-
-            $chunks->append($file, $code);
-        }
-
-        return $chunks;
-    }
-
     protected function getOperationTemplate(): string
     {
         return 'typescript-operation.ts.twig';
@@ -87,6 +71,16 @@ class TypeScript extends LanguageAbstract
         $comment.= ' */' . "\n";
 
         return $comment . "\n" . $code;
+    }
+
+    protected function processFile(string $code, string $identifier, Context $context): string
+    {
+        // only the client, tag and exception classes use the client library, all other files are types
+        if (str_contains($code, 'from "sdkgen-client"')) {
+            return $this->cleanImports($code);
+        }
+
+        return $code;
     }
 
     /**
@@ -128,11 +122,7 @@ class TypeScript extends LanguageAbstract
             }
         }
 
-        // place the imports after the file comment
-        preg_match('/^\/\*\*[\s\S]*?\*\/\s*/', $body, $header);
-        $header = $header[0] ?? '';
-
-        return rtrim($header) . "\n\n" . $imports . "\n" . ltrim(substr($body, strlen($header)));
+        return $imports . "\n" . ltrim($body);
     }
 
     /**
