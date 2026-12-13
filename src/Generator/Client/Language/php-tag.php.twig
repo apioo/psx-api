@@ -1,10 +1,10 @@
+{% autoescape false %}
 {% if namespace %}
 namespace {{ namespace }};
 {% endif %}
 
 use GuzzleHttp\Exception\BadResponseException;
 use Sdkgen\Client\Exception\ClientException;
-use Sdkgen\Client\Exception\Payload;
 use Sdkgen\Client\Exception\UnknownStatusCodeException;
 use Sdkgen\Client\TagAbstract;
 
@@ -22,3 +22,4 @@ class {{ className }} extends TagAbstract
 {% endfor %}
 {{ operations|raw }}
 }
+{% endautoescape %}

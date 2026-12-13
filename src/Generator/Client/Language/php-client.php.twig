@@ -1,3 +1,4 @@
+{% autoescape false %}
 {% if namespace %}
 namespace {{ namespace }};
 {% endif %}
@@ -7,7 +8,6 @@ use Sdkgen\Client\ClientAbstract;
 use Sdkgen\Client\Credentials;
 use Sdkgen\Client\CredentialsInterface;
 use Sdkgen\Client\Exception\ClientException;
-use Sdkgen\Client\Exception\Payload;
 use Sdkgen\Client\Exception\UnknownStatusCodeException;
 use Sdkgen\Client\TokenStoreInterface;
 
@@ -31,7 +31,7 @@ class {{ className }} extends ClientAbstract
 {% if not baseUrl %}
         return new self($baseUrl, new Credentials\HttpBasic($userName, $password));
 {% else %}
-        return new self('{{ baseUrl }}', new Credentials\HttpBasic($userName, $password));
+        return new self('{{ baseUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', new Credentials\HttpBasic($userName, $password));
 {% endif %}
     }
 {% elseif security.type == 'httpBearer' %}
@@ -40,25 +40,25 @@ class {{ className }} extends ClientAbstract
 {% if not baseUrl %}
         return new self($baseUrl, new Credentials\HttpBearer($token));
 {% else %}
-        return new self('{{ baseUrl }}', new Credentials\HttpBearer($token));
+        return new self('{{ baseUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', new Credentials\HttpBearer($token));
 {% endif %}
     }
 {% elseif security.type == 'apiKey' %}
     public static function build({% if not baseUrl %}string $baseUrl, {% endif %}string $token): self
     {
 {% if not baseUrl %}
-        return new self($baseUrl, new Credentials\ApiKey($token, '{{ security.name }}', '{{ security.in }}'));
+        return new self($baseUrl, new Credentials\ApiKey($token, '{{ security.name|replace({'\\': '\\\\', "'": "\\'"}) }}', '{{ security.in|replace({'\\': '\\\\', "'": "\\'"}) }}'));
 {% else %}
-        return new self('{{ baseUrl }}', new Credentials\ApiKey($token, '{{ security.name }}', '{{ security.in }}'));
+        return new self('{{ baseUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', new Credentials\ApiKey($token, '{{ security.name|replace({'\\': '\\\\', "'": "\\'"}) }}', '{{ security.in|replace({'\\': '\\\\', "'": "\\'"}) }}'));
 {% endif %}
     }
 {% elseif security.type == 'oauth2' %}
     public static function build({% if not baseUrl %}string $baseUrl, {% endif %}string $clientId, string $clientSecret, ?TokenStoreInterface $tokenStore = null, ?array $scopes = null): self
     {
 {% if not baseUrl %}
-        return new self($baseUrl, new Credentials\OAuth2($clientId, $clientSecret, '{{ security.tokenUrl }}', '{{ security.authorizationUrl }}', $tokenStore, $scopes));
+        return new self($baseUrl, new Credentials\OAuth2($clientId, $clientSecret, '{{ security.tokenUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', '{{ security.authorizationUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', $tokenStore, $scopes));
 {% else %}
-        return new self('{{ baseUrl }}', new Credentials\OAuth2($clientId, $clientSecret, '{{ security.tokenUrl }}', '{{ security.authorizationUrl }}', $tokenStore, $scopes));
+        return new self('{{ baseUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', new Credentials\OAuth2($clientId, $clientSecret, '{{ security.tokenUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', '{{ security.authorizationUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', $tokenStore, $scopes));
 {% endif %}
     }
 {% endif %}
@@ -68,7 +68,8 @@ class {{ className }} extends ClientAbstract
 {% if not baseUrl %}
         return new self($baseUrl, new Credentials\Anonymous());
 {% else %}
-        return new self('{{ baseUrl }}', new Credentials\Anonymous());
+        return new self('{{ baseUrl|replace({'\\': '\\\\', "'": "\\'"}) }}', new Credentials\Anonymous());
 {% endif %}
     }
 }
+{% endautoescape %}

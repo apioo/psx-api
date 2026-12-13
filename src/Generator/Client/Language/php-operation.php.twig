@@ -1,9 +1,13 @@
+{% autoescape false %}
+{# arguments with these names would be overwritten by a variable which is used inside the method #}
+{% set reserved = ['this', 'url'] %}
 {% for operation in operations %}
+{% set bodyName = operation.bodyName in reserved ? operation.bodyName ~ '_' : operation.bodyName %}
     /**
-{% if operation.description %}     * {{ operation.description|raw }}
+{% if operation.description %}     * {{ operation.description|replace({"\r": '', '*/': '*\\/', "\n": "\n     * "}) }}
      *
 {% endif %}
-{% for name, arg in operation.arguments %}     * @param {{ arg.schema.docType|raw }}{% if arg.schema.optional %}|null{% endif %} ${{ name }}
+{% for name, arg in operation.arguments %}     * @param {{ arg.schema.docType|raw }}{% if arg.schema.optional %}|null{% endif %} ${{ name in reserved ? name ~ '_' : name }}
 {% endfor %}
      * @return {% if operation.return %}{{ operation.return.schema.docType|raw }}{% else %}void{% endif %}
 
@@ -11,12 +15,12 @@
 {% endfor %}
      * @throws ClientException
      */
-    public function {{ operation.methodName }}({% for name, arg in operation.arguments %}{% if arg.schema.optional %}?{% endif %}{{ arg.schema.type }} ${{ name }}{% if arg.schema.optional %} = null{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}): {% if operation.return %}{{ operation.return.schema.type|raw }}{% else %}void{% endif %}
+    public function {{ operation.methodName }}({% for name, arg in operation.arguments %}{% if arg.schema.optional %}?{% endif %}{{ arg.schema.type }} ${{ name in reserved ? name ~ '_' : name }}{% if arg.schema.optional %} = null{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}): {% if operation.return %}{{ operation.return.schema.type|raw }}{% else %}void{% endif %}
 
     {
-        $url = $this->parser->url('{{ operation.path|raw }}', [
+        $url = $this->parser->url('{{ operation.path|raw|replace({'\\': '\\\\', "'": "\\'"}) }}', [
 {% for name, realName in operation.pathNames %}
-            '{{ realName }}' => ${{ name }},
+            '{{ realName|replace({'\\': '\\\\', "'": "\\'"}) }}' => ${{ name in reserved ? name ~ '_' : name }},
 {% endfor %}
         ]);
 
@@ -24,17 +28,17 @@
             'headers' => [
 {% if operation.bodyContentShape == 'multipart/form-data' %}
 {% elseif operation.bodyContentType %}
-                'Content-Type' => '{{ operation.bodyContentType }}',
+                'Content-Type' => '{{ operation.bodyContentType|replace({'\\': '\\\\', "'": "\\'"}) }}',
 {% elseif operation.bodyName %}
                 'Content-Type' => 'application/json',
 {% endif %}
 {% if operation.return.contentType %}
-                'Accept' => '{{ operation.return.contentType }}',
+                'Accept' => '{{ operation.return.contentType|replace({'\\': '\\\\', "'": "\\'"}) }}',
 {% endif %}
             ],
             'query' => $this->parser->query([
 {% for name, realName in operation.queryNames %}
-                '{{ realName }}' => ${{ name }},
+                '{{ realName|replace({'\\': '\\\\', "'": "\\'"}) }}' => ${{ name in reserved ? name ~ '_' : name }},
 {% endfor %}
             ], [
 {% for realName in operation.queryStructNames %}
@@ -43,13 +47,13 @@
             ]),
 {% if operation.bodyName %}
 {% if operation.bodyContentShape == 'application/octet-stream' or operation.bodyContentShape == 'application/xml' or operation.bodyContentShape == 'text/plain' %}
-            'body' => ${{ operation.bodyName }},
+            'body' => ${{ bodyName }},
 {% elseif operation.bodyContentShape == 'application/x-www-form-urlencoded' %}
-            'form_params' => ${{ operation.bodyName }},
+            'form_params' => ${{ bodyName }},
 {% elseif operation.bodyContentShape == 'multipart/form-data' %}
-            'multipart' => ${{ operation.bodyName }}->getParts(),
+            'multipart' => ${{ bodyName }}->getParts(),
 {% else %}
-            'json' => ${{ operation.bodyName }},
+            'json' => ${{ bodyName }},
 {% endif %}
 {% endif %}
         ];
@@ -100,3 +104,4 @@
             {% if in_throw %}    {% endif %}$data = $this->parser->parse((string) $body, {% if payload.isMapOrArray %}\PSX\Schema\SchemaSource::fromType('{{ payload.schema.docType|raw }}', __NAMESPACE__){% else %}\PSX\Schema\SchemaSource::fromClass({{ payload.schema.type|raw }}::class){% endif %});
 {% endif %}
 {% endmacro %}
+{% endautoescape %}

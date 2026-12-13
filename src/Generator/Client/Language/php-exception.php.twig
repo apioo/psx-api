@@ -1,3 +1,4 @@
+{% autoescape false %}
 {% if namespace %}
 namespace {{ namespace }};
 {% endif %}
@@ -10,7 +11,7 @@ class {{ className }} extends KnownStatusCodeException
 
     public function __construct({{ schema.type|raw }} $payload)
     {
-        parent::__construct('{{ message }}');
+        parent::__construct('{{ message|replace({'\\': '\\\\', "'": "\\'"}) }}');
 
         $this->payload = $payload;
     }
@@ -23,3 +24,4 @@ class {{ className }} extends KnownStatusCodeException
         return $this->payload;
     }
 }
+{% endautoescape %}

@@ -20,6 +20,7 @@
 
 namespace PSX\Api\Generator\Client;
 
+use PSX\Api\Generator\Client\Dto\Context;
 use PSX\Schema;
 use PSX\Schema\GeneratorInterface;
 
@@ -70,5 +71,33 @@ class PHP extends LanguageAbstract
         $comment.= ' */' . "\n";
 
         return '<?php' . "\n" . $comment . "\n" . $code;
+    }
+
+    protected function processFile(string $code, string $identifier, Context $context): string
+    {
+        // only the client, tag and exception classes use the client library, all other files are types
+        if (str_contains($code, 'use Sdkgen\\Client\\')) {
+            return $this->removeUnusedImports($code);
+        }
+
+        return $code;
+    }
+
+    private function removeUnusedImports(string $code): string
+    {
+        $pattern = '/^use ([\w\\\\]+);[ \t]*\r?\n/m';
+        preg_match_all($pattern, $code, $matches, PREG_SET_ORDER);
+
+        // remove all imports and string literals so that we only look at the usages
+        $search = (string) preg_replace('/\'(?:\\\\.|[^\'\\\\\n])*\'/', '', (string) preg_replace($pattern, '', $code));
+
+        foreach ($matches as $match) {
+            $parts = explode('\\', $match[1]);
+            if (!preg_match('/(?<![\w\\\\$>])' . end($parts) . '\b/', $search)) {
+                $code = str_replace($match[0], '', $code);
+            }
+        }
+
+        return $code;
     }
 }
