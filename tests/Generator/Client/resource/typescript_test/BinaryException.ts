@@ -3,13 +3,15 @@
  * {@link https://sdkgen.app}
  */
 
-import {KnownStatusCodeException} from "sdkgen-client"
-
+import {KnownStatusCodeException} from "sdkgen-client";
 
 export class BinaryException extends KnownStatusCodeException {
 
-    public constructor(private payload: ArrayBuffer) {
+    private payload: ArrayBuffer;
+
+    public constructor(payload: ArrayBuffer) {
         super('The server returned an error');
+        this.payload = payload;
     }
 
     public getPayload(): ArrayBuffer {

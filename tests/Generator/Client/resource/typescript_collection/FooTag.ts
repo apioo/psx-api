@@ -3,9 +3,7 @@
  * {@link https://sdkgen.app}
  */
 
-import {TagAbstract, HttpRequest} from "sdkgen-client"
-import {ClientException, UnknownStatusCodeException} from "sdkgen-client";
-
+import {TagAbstract} from "sdkgen-client";
 import {FooBarTag} from "./FooBarTag";
 import {FooBazTag} from "./FooBazTag";
 

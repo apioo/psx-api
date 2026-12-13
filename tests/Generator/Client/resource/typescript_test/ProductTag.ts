@@ -3,15 +3,14 @@
  * {@link https://sdkgen.app}
  */
 
-import {TagAbstract, HttpRequest} from "sdkgen-client"
-import {ClientException, UnknownStatusCodeException} from "sdkgen-client";
-
+import {TagAbstract, UnknownStatusCodeException} from "sdkgen-client";
+import type {HttpRequest} from "sdkgen-client";
 import {BinaryException} from "./BinaryException";
 import {FormException} from "./FormException";
 import {JsonException} from "./JsonException";
 import {MultipartException} from "./MultipartException";
-import {TestRequest} from "./TestRequest";
-import {TestResponse} from "./TestResponse";
+import type {TestRequest} from "./TestRequest";
+import type {TestResponse} from "./TestResponse";
 import {TestResponseException} from "./TestResponseException";
 import {TextException} from "./TextException";
 import {XmlException} from "./XmlException";

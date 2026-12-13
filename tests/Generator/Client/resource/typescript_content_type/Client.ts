@@ -3,10 +3,8 @@
  * {@link https://sdkgen.app}
  */
 
-import {ClientAbstract, CredentialsInterface, TokenStoreInterface, HttpRequest} from "sdkgen-client"
-import {Anonymous} from "sdkgen-client"
-import {ClientException, UnknownStatusCodeException} from "sdkgen-client";
-
+import {ClientAbstract, Anonymous, UnknownStatusCodeException} from "sdkgen-client";
+import type {HttpRequest} from "sdkgen-client";
 import {BinaryException} from "./BinaryException";
 import {FormException} from "./FormException";
 import {JsonException} from "./JsonException";

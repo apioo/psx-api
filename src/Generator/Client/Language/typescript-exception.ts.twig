@@ -1,3 +1,4 @@
+{% autoescape false %}
 import {KnownStatusCodeException} from "sdkgen-client"
 
 {% for file, className in imports %}
@@ -6,8 +7,11 @@ import {{ '{' }}{{ className }}{{ '}' }} from "./{{ file }}";
 
 export class {{ className }} extends KnownStatusCodeException {
 
-    public constructor(private payload: {{ schema.type|raw }}) {
+    private payload: {{ schema.type|raw }};
+
+    public constructor(payload: {{ schema.type|raw }}) {
         super('{{ message }}');
+        this.payload = payload;
     }
 
     public getPayload(): {{ schema.type|raw }} {
@@ -15,3 +19,4 @@ export class {{ className }} extends KnownStatusCodeException {
     }
 
 }
+{% endautoescape %}

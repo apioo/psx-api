@@ -20,7 +20,9 @@
 
 namespace PSX\Api\Generator\Client;
 
+use PSX\Api\SpecificationInterface;
 use PSX\Schema;
+use PSX\Schema\Generator\Code\Chunks;
 use PSX\Schema\GeneratorInterface;
 
 /**
@@ -32,6 +34,21 @@ use PSX\Schema\GeneratorInterface;
  */
 class TypeScript extends LanguageAbstract
 {
+    public function generate(SpecificationInterface $specification): Chunks
+    {
+        $chunks = new Chunks();
+        foreach (parent::generate($specification)->getChunks() as $file => $code) {
+            // only the client, tag and exception classes use the client library, all other files are types
+            if (is_string($code) && str_contains($code, 'from "sdkgen-client"')) {
+                $code = $this->cleanImports($code);
+            }
+
+            $chunks->append($file, $code);
+        }
+
+        return $chunks;
+    }
+
     protected function getOperationTemplate(): string
     {
         return 'typescript-operation.ts.twig';
@@ -70,5 +87,66 @@ class TypeScript extends LanguageAbstract
         $comment.= ' */' . "\n";
 
         return $comment . "\n" . $code;
+    }
+
+    /**
+     * Removes all unused imports and imports everything which is only used as type through "import type"
+     */
+    private function cleanImports(string $code): string
+    {
+        $pattern = '/^import \{([^}]*)\} from "([^"]+)";?[ \t]*\r?\n/m';
+        preg_match_all($pattern, $code, $matches, PREG_SET_ORDER);
+
+        // remove all imports, comments and string literals so that we only look at the actual code
+        $body = (string) preg_replace($pattern, '', $code);
+        $search = (string) preg_replace('/\/\*[\s\S]*?\*\/|\/\/[^\n]*|\'(?:\\\\.|[^\'\\\\\n])*\'|"(?:\\\\.|[^"\\\\\n])*"/', '', $body);
+
+        $values = [];
+        $types = [];
+        foreach ($matches as $match) {
+            $module = $this->resolveModule($match[2]);
+            foreach (array_map('trim', explode(',', $match[1])) as $name) {
+                if (preg_match('/\b(new|extends)\s+' . $name . '\b/', $search)) {
+                    $values[$module][$name] = $name;
+                } elseif (preg_match('/(?<![\w.])' . $name . '\b/', $search)) {
+                    $types[$module][$name] = $name;
+                }
+            }
+        }
+
+        $imports = '';
+        foreach (array_unique(array_column($matches, 2)) as $source) {
+            $module = $this->resolveModule($source);
+            if (isset($values[$module])) {
+                $imports.= 'import {' . implode(', ', $values[$module]) . '} from "' . $module . '";' . "\n";
+                unset($values[$module]);
+            }
+
+            if (isset($types[$module])) {
+                $imports.= 'import type {' . implode(', ', $types[$module]) . '} from "' . $module . '";' . "\n";
+                unset($types[$module]);
+            }
+        }
+
+        // place the imports after the file comment
+        preg_match('/^\/\*\*[\s\S]*?\*\/\s*/', $body, $header);
+        $header = $header[0] ?? '';
+
+        return rtrim($header) . "\n\n" . $imports . "\n" . ltrim(substr($body, strlen($header)));
+    }
+
+    /**
+     * External types are resolved the same way as at the schema generator
+     */
+    private function resolveModule(string $module): string
+    {
+        foreach ($this->mapping as $from) {
+            $prefix = './' . $from . '/';
+            if (str_starts_with($module, $prefix)) {
+                return str_replace('{type}', substr($module, strlen($prefix)), $from);
+            }
+        }
+
+        return $module;
     }
 }

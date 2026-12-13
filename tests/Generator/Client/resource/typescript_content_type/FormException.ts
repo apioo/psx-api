@@ -3,13 +3,15 @@
  * {@link https://sdkgen.app}
  */
 
-import {KnownStatusCodeException} from "sdkgen-client"
-
+import {KnownStatusCodeException} from "sdkgen-client";
 
 export class FormException extends KnownStatusCodeException {
 
-    public constructor(private payload: URLSearchParams) {
+    private payload: URLSearchParams;
+
+    public constructor(payload: URLSearchParams) {
         super('The server returned an error');
+        this.payload = payload;
     }
 
     public getPayload(): URLSearchParams {

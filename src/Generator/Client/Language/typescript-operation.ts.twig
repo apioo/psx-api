@@ -1,19 +1,23 @@
+{% autoescape false %}
+{# arguments with these names are not allowed or would collide with a variable which is used inside the method #}
+{% set reserved = ['arguments', 'await', 'eval', 'implements', 'interface', 'let', 'package', 'private', 'protected', 'public', 'request', 'response', 'static', 'statusCode', 'url', 'yield'] %}
 {% for operation in operations %}
+{% set bodyName = operation.bodyName in reserved ? operation.bodyName ~ '_' : operation.bodyName %}
     /**
-{% if operation.description %}     * {{ operation.description|raw }}
+{% if operation.description %}     * {{ operation.description|replace({"\r": '', '*/': '*\\/', "\n": "\n     * "}) }}
      *
 {% endif %}
-{% for name, arg in operation.args %}     * @param {{ '{' }}{{ arg.schema.docType|raw }}{{ '}' }} {{ name }}
+{% for name, arg in operation.args %}     * @param {{ '{' }}{{ arg.schema.docType|raw }}{{ '}' }} {{ name in reserved ? name ~ '_' : name }}
 {% endfor %}
      * @returns {{ '{' }}Promise<{% if operation.return %}{{ operation.return.schema.docType|raw }}{% else %}void{% endif %}>{{ '}' }}
 {% for throw in operation.throws|throws_unique %}     * @throws {{ '{' }}{{ throw.className|raw }}{{ '}' }}
 {% endfor %}
      * @throws {{ '{' }}ClientException{{ '}' }}
      */
-    public async {{ operation.methodName }}({% for name, arg in operation.arguments %}{{ name }}{% if arg.schema.optional %}?{% endif %}: {{ arg.schema.type|raw }}{% if not loop.last %}, {% endif %}{% endfor %}): Promise<{% if operation.return %}{{ operation.return.schema.type|raw }}{% else %}void{% endif %}> {
+    public async {{ operation.methodName }}({% for name, arg in operation.arguments %}{{ name in reserved ? name ~ '_' : name }}{% if arg.schema.optional %}?{% endif %}: {{ arg.schema.type|raw }}{% if not loop.last %}, {% endif %}{% endfor %}): Promise<{% if operation.return %}{{ operation.return.schema.type|raw }}{% else %}void{% endif %}> {
         const url = this.parser.url('{{ operation.path|raw }}', {
 {% for name, realName in operation.pathNames %}
-            '{{ realName }}': {{ name }},
+            '{{ realName }}': {{ name in reserved ? name ~ '_' : name }},
 {% endfor %}
         });
 
@@ -33,7 +37,7 @@
             },
             params: this.parser.query({
 {% for name, realName in operation.queryNames %}
-                '{{ realName }}': {{ name }},
+                '{{ realName }}': {{ name in reserved ? name ~ '_' : name }},
 {% endfor %}
             }, [
 {% for realName in operation.queryStructNames %}
@@ -41,7 +45,7 @@
 {% endfor %}
             ]),
 {% if operation.bodyName %}
-            data: {{ operation.bodyName }}
+            data: {{ bodyName }}
 {% endif %}
         };
 
@@ -49,6 +53,8 @@
         if (response.ok) {
 {% if operation.return %}
             return {{ _self.response(operation.return, false) }};
+{% else %}
+            return;
 {% endif %}
         }
 
@@ -73,3 +79,4 @@ await response.formData(){% elseif payload.contentShape == 'text/plain' or paylo
 await response.text(){% else %}
 await response.json() as {{ payload.schema.type|raw }}{% endif %}
 {% endmacro %}
+{% endautoescape %}

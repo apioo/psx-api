@@ -3,12 +3,10 @@
  * {@link https://sdkgen.app}
  */
 
-import {ClientAbstract, CredentialsInterface, TokenStoreInterface, HttpRequest} from "sdkgen-client"
-import {Anonymous} from "sdkgen-client"
-import {ClientException, UnknownStatusCodeException} from "sdkgen-client";
-
+import {ClientAbstract, Anonymous, UnknownStatusCodeException} from "sdkgen-client";
+import type {HttpRequest} from "sdkgen-client";
 import {ImportMyTypeException} from "./ImportMyTypeException";
-import {MyType} from "./../foo/MyType";
+import type {MyType} from "../foo";
 
 export class Client extends ClientAbstract {
     /**

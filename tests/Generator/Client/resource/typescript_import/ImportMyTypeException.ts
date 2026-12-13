@@ -3,14 +3,16 @@
  * {@link https://sdkgen.app}
  */
 
-import {KnownStatusCodeException} from "sdkgen-client"
-
-import {MyType} from "./../foo/MyType";
+import {KnownStatusCodeException} from "sdkgen-client";
+import type {MyType} from "../foo";
 
 export class ImportMyTypeException extends KnownStatusCodeException {
 
-    public constructor(private payload: MyType) {
+    private payload: MyType;
+
+    public constructor(payload: MyType) {
         super('The server returned an error');
+        this.payload = payload;
     }
 
     public getPayload(): MyType {

@@ -3,13 +3,15 @@
  * {@link https://sdkgen.app}
  */
 
-import {KnownStatusCodeException} from "sdkgen-client"
-
+import {KnownStatusCodeException} from "sdkgen-client";
 
 export class XmlException extends KnownStatusCodeException {
 
-    public constructor(private payload: string) {
+    private payload: string;
+
+    public constructor(payload: string) {
         super('The server returned an error');
+        this.payload = payload;
     }
 
     public getPayload(): string {

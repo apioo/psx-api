@@ -3,20 +3,16 @@
  * {@link https://sdkgen.app}
  */
 
-import {ClientAbstract, CredentialsInterface, TokenStoreInterface, HttpRequest} from "sdkgen-client"
-import {HttpBearer} from "sdkgen-client"
-import {Anonymous} from "sdkgen-client"
-import {ClientException, UnknownStatusCodeException} from "sdkgen-client";
-
+import {ClientAbstract, HttpBearer, Anonymous, UnknownStatusCodeException} from "sdkgen-client";
+import type {HttpRequest} from "sdkgen-client";
 import {ArrayEntryMessageException} from "./ArrayEntryMessageException";
-import {Entry} from "./Entry";
-import {EntryCollection} from "./EntryCollection";
-import {EntryCreate} from "./EntryCreate";
-import {EntryDelete} from "./EntryDelete";
-import {EntryMessage} from "./EntryMessage";
+import type {Entry} from "./Entry";
+import type {EntryCollection} from "./EntryCollection";
+import type {EntryCreate} from "./EntryCreate";
+import type {EntryMessage} from "./EntryMessage";
 import {EntryMessageException} from "./EntryMessageException";
-import {EntryPatch} from "./EntryPatch";
-import {EntryUpdate} from "./EntryUpdate";
+import type {EntryPatch} from "./EntryPatch";
+import type {EntryUpdate} from "./EntryUpdate";
 import {MapEntryMessageException} from "./MapEntryMessageException";
 
 export class Client extends ClientAbstract {
@@ -158,6 +154,7 @@ export class Client extends ClientAbstract {
 
         const response = await this.httpClient.request(request);
         if (response.ok) {
+            return;
         }
 
         const statusCode = response.status;

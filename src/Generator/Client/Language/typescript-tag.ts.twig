@@ -1,3 +1,4 @@
+{% autoescape false %}
 import {TagAbstract, HttpRequest} from "sdkgen-client"
 import {ClientException, UnknownStatusCodeException} from "sdkgen-client";
 
@@ -18,3 +19,4 @@ export class {{ className }} extends TagAbstract {
 {% endfor %}
 {{ operations|raw }}
 }
+{% endautoescape %}

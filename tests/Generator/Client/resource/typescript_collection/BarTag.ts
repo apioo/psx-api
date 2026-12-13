@@ -3,12 +3,11 @@
  * {@link https://sdkgen.app}
  */
 
-import {TagAbstract, HttpRequest} from "sdkgen-client"
-import {ClientException, UnknownStatusCodeException} from "sdkgen-client";
-
-import {EntryCollection} from "./EntryCollection";
-import {EntryCreate} from "./EntryCreate";
-import {EntryMessage} from "./EntryMessage";
+import {TagAbstract, UnknownStatusCodeException} from "sdkgen-client";
+import type {HttpRequest} from "sdkgen-client";
+import type {EntryCollection} from "./EntryCollection";
+import type {EntryCreate} from "./EntryCreate";
+import type {EntryMessage} from "./EntryMessage";
 
 export class BarTag extends TagAbstract {
     /**

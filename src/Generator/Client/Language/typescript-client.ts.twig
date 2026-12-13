@@ -1,3 +1,4 @@
+{% autoescape false %}
 import {ClientAbstract, CredentialsInterface, TokenStoreInterface, HttpRequest} from "sdkgen-client"
 {% if security.type == 'httpBasic' %}
 import {HttpBasic} from "sdkgen-client"
@@ -50,9 +51,9 @@ export class {{ className }} extends ClientAbstract {
     public static build({% if not baseUrl %}baseUrl: string, {% endif %}token: string): {{ className }}
     {
 {% if not baseUrl %}
-        return new {{ className }}($baseUrl, new ApiKey($token, '{{ security.name }}', '{{ security.in }}'));
+        return new {{ className }}(baseUrl, new ApiKey(token, '{{ security.name }}', '{{ security.in }}'));
 {% else %}
-        return new {{ className }}('{{ baseUrl }}', new ApiKey($token, '{{ security.name }}', '{{ security.in }}'));
+        return new {{ className }}('{{ baseUrl }}', new ApiKey(token, '{{ security.name }}', '{{ security.in }}'));
 {% endif %}
     }
 {% elseif security.type == 'oauth2' %}
@@ -75,3 +76,4 @@ export class {{ className }} extends ClientAbstract {
 {% endif %}
     }
 }
+{% endautoescape %}

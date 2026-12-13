@@ -3,11 +3,7 @@
  * {@link https://sdkgen.app}
  */
 
-import {ClientAbstract, CredentialsInterface, TokenStoreInterface, HttpRequest} from "sdkgen-client"
-import {HttpBearer} from "sdkgen-client"
-import {Anonymous} from "sdkgen-client"
-import {ClientException, UnknownStatusCodeException} from "sdkgen-client";
-
+import {ClientAbstract, HttpBearer, Anonymous} from "sdkgen-client";
 import {ProductTag} from "./ProductTag";
 
 export class Client extends ClientAbstract {

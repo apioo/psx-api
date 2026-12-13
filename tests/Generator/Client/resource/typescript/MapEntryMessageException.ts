@@ -3,14 +3,16 @@
  * {@link https://sdkgen.app}
  */
 
-import {KnownStatusCodeException} from "sdkgen-client"
-
-import {EntryMessage} from "./EntryMessage";
+import {KnownStatusCodeException} from "sdkgen-client";
+import type {EntryMessage} from "./EntryMessage";
 
 export class MapEntryMessageException extends KnownStatusCodeException {
 
-    public constructor(private payload: Record<string, EntryMessage>) {
+    private payload: Record<string, EntryMessage>;
+
+    public constructor(payload: Record<string, EntryMessage>) {
         super('The server returned an error');
+        this.payload = payload;
     }
 
     public getPayload(): Record<string, EntryMessage> {
