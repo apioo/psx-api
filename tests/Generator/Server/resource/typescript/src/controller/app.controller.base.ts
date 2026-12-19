@@ -17,6 +17,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { ParseBooleanPipe } from '../parse-boolean.pipe.js';
+import { SchemaValidationPipe } from '../schema-validation.pipe.js';
+import { z } from 'zod';
 import type { Entry } from '../dto/Entry.js';
 import type { EntryCollection } from '../dto/EntryCollection.js';
 import type { EntryCreate } from '../dto/EntryCreate.js';
@@ -24,6 +26,34 @@ import type { EntryDelete } from '../dto/EntryDelete.js';
 import type { EntryMessage } from '../dto/EntryMessage.js';
 import type { EntryPatch } from '../dto/EntryPatch.js';
 import type { EntryUpdate } from '../dto/EntryUpdate.js';
+
+const entryCreateSchema: z.ZodType = z.object({
+  id: z.int().nullish(),
+  userId: z.int().nullish(),
+  title: z.string().nullish(),
+  date: z.iso.datetime({ offset: true, local: true }).nullish(),
+});
+
+const entryUpdateSchema: z.ZodType = z.object({
+  id: z.int().nullish(),
+  userId: z.int().nullish(),
+  title: z.string().nullish(),
+  date: z.iso.datetime({ offset: true, local: true }).nullish(),
+});
+
+const entryDeleteSchema: z.ZodType = z.object({
+  id: z.int().nullish(),
+  userId: z.int().nullish(),
+  title: z.string().nullish(),
+  date: z.iso.datetime({ offset: true, local: true }).nullish(),
+});
+
+const entryPatchSchema: z.ZodType = z.object({
+  id: z.int().nullish(),
+  userId: z.int().nullish(),
+  title: z.string().nullish(),
+  date: z.iso.datetime({ offset: true, local: true }).nullish(),
+});
 
 export abstract class AppControllerBase {
   @Get('/foo/:name/:type')
@@ -58,7 +88,7 @@ export abstract class AppControllerBase {
   handleCreate(
     @Param('name') name: string,
     @Param('type') type: string,
-    @Body() payload: EntryCreate,
+    @Body(new SchemaValidationPipe(entryCreateSchema)) payload: EntryCreate,
   ): Promise<EntryMessage> {
     return this.create(name, type, payload);
   }
@@ -68,14 +98,18 @@ export abstract class AppControllerBase {
   handleUpdate(
     @Param('name') name: string,
     @Param('type') type: string,
-    @Body() payload: Record<string, EntryUpdate>,
+    @Body(new SchemaValidationPipe(z.record(z.string(), entryUpdateSchema))) payload: Record<string, EntryUpdate>,
   ): Promise<Record<string, EntryMessage>> {
     return this.update(name, type, payload);
   }
 
   @Delete('/foo/:name/:type')
   @HttpCode(204)
-  handleDelete(@Param('name') name: string, @Param('type') type: string, @Body() payload: EntryDelete): Promise<void> {
+  handleDelete(
+    @Param('name') name: string,
+    @Param('type') type: string,
+    @Body(new SchemaValidationPipe(entryDeleteSchema)) payload: EntryDelete,
+  ): Promise<void> {
     return this.delete(name, type, payload);
   }
 
@@ -84,7 +118,7 @@ export abstract class AppControllerBase {
   handlePatch(
     @Param('name') name: string,
     @Param('type') type: string,
-    @Body() payload: Array<EntryPatch>,
+    @Body(new SchemaValidationPipe(z.array(entryPatchSchema))) payload: Array<EntryPatch>,
   ): Promise<Array<EntryMessage>> {
     return this.patch(name, type, payload);
   }

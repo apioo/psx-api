@@ -4,9 +4,18 @@
  */
 
 import { Body, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { SchemaValidationPipe } from '../schema-validation.pipe.js';
+import { z } from 'zod';
 import type { EntryCollection } from '../dto/EntryCollection.js';
 import type { EntryCreate } from '../dto/EntryCreate.js';
 import type { EntryMessage } from '../dto/EntryMessage.js';
+
+const entryCreateSchema: z.ZodType = z.object({
+  id: z.int().nullish(),
+  userId: z.int().nullish(),
+  title: z.string().nullish(),
+  date: z.iso.datetime({ offset: true, local: true }).nullish(),
+});
 
 export abstract class BarControllerBase {
   @Get('/bar/:foo')
@@ -17,7 +26,7 @@ export abstract class BarControllerBase {
 
   @Post('/bar/:foo')
   @HttpCode(201)
-  handlePut(@Body() payload: EntryCreate): Promise<EntryMessage> {
+  handlePut(@Body(new SchemaValidationPipe(entryCreateSchema)) payload: EntryCreate): Promise<EntryMessage> {
     return this.put(payload);
   }
 

@@ -4,9 +4,18 @@
  */
 
 import { Body, Get, HttpCode, Post } from '@nestjs/common';
+import { SchemaValidationPipe } from '../../schema-validation.pipe.js';
+import { z } from 'zod';
 import type { EntryCollection } from '../../dto/EntryCollection.js';
 import type { EntryCreate } from '../../dto/EntryCreate.js';
 import type { EntryMessage } from '../../dto/EntryMessage.js';
+
+const entryCreateSchema: z.ZodType = z.object({
+  id: z.int().nullish(),
+  userId: z.int().nullish(),
+  title: z.string().nullish(),
+  date: z.iso.datetime({ offset: true, local: true }).nullish(),
+});
 
 export abstract class FooBarControllerBase {
   @Get('/foo')
@@ -17,7 +26,7 @@ export abstract class FooBarControllerBase {
 
   @Post('/foo')
   @HttpCode(201)
-  handleCreate(@Body() payload: EntryCreate): Promise<EntryMessage> {
+  handleCreate(@Body(new SchemaValidationPipe(entryCreateSchema)) payload: EntryCreate): Promise<EntryMessage> {
     return this.create(payload);
   }
 

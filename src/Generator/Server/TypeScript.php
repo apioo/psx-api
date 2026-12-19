@@ -43,6 +43,8 @@ use PSX\Schema\Type\StructDefinitionType;
  * The generated server is a NestJS application. Every controller consists of two files: the "controller.base" file is
  * always generated and contains the routes and the mapping of all arguments, it delegates every operation to an abstract
  * method. The "controller" file extends this class, you only need to add your business logic to its methods.
+ * The models are interfaces, request bodies are validated at runtime by the Zod schemas of the
+ * "controller.base" file.
  *
  * @author  Christoph Kappestein <christoph.kappestein@gmail.com>
  * @license http://www.apache.org/licenses/LICENSE-2.0
@@ -110,6 +112,8 @@ class TypeScript extends ServerAbstract
      */
     private array $scaffoldFiles = [];
 
+    private ?ZodSchemaBuilder $schemas = null;
+
     private bool $generatesModels = false;
 
     private ?DefinitionsInterface $definitions = null;
@@ -117,6 +121,7 @@ class TypeScript extends ServerAbstract
     public function generate(SpecificationInterface $specification): Chunks|string
     {
         $this->definitions = $specification->getDefinitions();
+        $this->schemas = new ZodSchemaBuilder($this->definitions, $this->normalizer);
         $this->resetMethod();
         $this->methods = [];
         $this->generatedFiles = [];
@@ -247,6 +252,12 @@ class TypeScript extends ServerAbstract
         $body = implode("\n", $implementations);
 
         $base = 'export abstract class ' . $class . 'Base {' . "\n" . implode("\n", $actions) . "\n" . implode("\n", $declarations) . '}' . "\n";
+        // the schemas are declared above the class since the decorators of the class use them
+        $schemas = $this->schemas?->flush() ?? '';
+        if ($schemas !== '') {
+            $base = $schemas . "\n" . $base;
+        }
+
         $this->generatedFiles[] = [
             'path' => $path,
             'name' => $fileName . '.base.ts',
@@ -317,7 +328,10 @@ class TypeScript extends ServerAbstract
             }
         }
 
-        return $this->addBody('@Body()', $variableName, $type);
+        $schema = $argumentType instanceof PropertyTypeAbstract ? $this->schemas?->build($argumentType) : null;
+        $decorator = $schema !== null ? '@Body(new SchemaValidationPipe(' . $schema . '))' : '@Body()';
+
+        return $this->addBody($decorator, $variableName, $type);
     }
 
     protected function generateMethod(string $operationName, OperationInterface $operation, array $arguments, string $type, PropertyTypeAbstract|ContentType $returnType): string
@@ -696,6 +710,14 @@ class TypeScript extends ServerAbstract
         if ($isUsed('ParseBooleanPipe')) {
             // the pipe is located next to the dto folder
             $result.= 'import { ParseBooleanPipe } from ' . $this->quote(substr($dtoPath, 0, -3) . 'parse-boolean.pipe.js') . ';' . "\n";
+        }
+
+        if ($isUsed('SchemaValidationPipe')) {
+            $result.= 'import { SchemaValidationPipe } from ' . $this->quote(substr($dtoPath, 0, -3) . 'schema-validation.pipe.js') . ';' . "\n";
+        }
+
+        if (preg_match('/(?<![\w.])z\./', $used) === 1) {
+            $result.= 'import { z } from \'zod\';' . "\n";
         }
 
         sort($models);
