@@ -6,7 +6,6 @@
 
 namespace Sdkgen\Client\Tests\Generated;
 
-
 class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
 {
     protected ?int $int = null;
@@ -16,73 +15,91 @@ class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
     protected ?\PSX\DateTime\LocalDate $dateString = null;
     protected ?\PSX\DateTime\LocalDateTime $dateTimeString = null;
     protected ?\PSX\DateTime\LocalTime $timeString = null;
+
     /**
      * @var array<string>|null
      */
     protected ?array $arrayScalar = null;
+
     /**
      * @var array<TestObject>|null
      */
     protected ?array $arrayObject = null;
+
     protected ?TestMapScalar $mapScalar = null;
     protected ?TestMapObject $mapObject = null;
     protected ?TestObject $object = null;
+
     public function setInt(?int $int): void
     {
         $this->int = $int;
     }
+
     public function getInt(): ?int
     {
         return $this->int;
     }
+
     public function setFloat(?float $float): void
     {
         $this->float = $float;
     }
+
     public function getFloat(): ?float
     {
         return $this->float;
     }
+
     public function setString(?string $string): void
     {
         $this->string = $string;
     }
+
     public function getString(): ?string
     {
         return $this->string;
     }
+
     public function setBool(?bool $bool): void
     {
         $this->bool = $bool;
     }
+
     public function getBool(): ?bool
     {
         return $this->bool;
     }
+
     public function setDateString(?\PSX\DateTime\LocalDate $dateString): void
     {
         $this->dateString = $dateString;
     }
+
     public function getDateString(): ?\PSX\DateTime\LocalDate
     {
         return $this->dateString;
     }
+
     public function setDateTimeString(?\PSX\DateTime\LocalDateTime $dateTimeString): void
     {
         $this->dateTimeString = $dateTimeString;
     }
+
     public function getDateTimeString(): ?\PSX\DateTime\LocalDateTime
     {
         return $this->dateTimeString;
     }
+
     public function setTimeString(?\PSX\DateTime\LocalTime $timeString): void
     {
         $this->timeString = $timeString;
     }
+
     public function getTimeString(): ?\PSX\DateTime\LocalTime
     {
         return $this->timeString;
     }
+
     /**
      * @param array<string>|null $arrayScalar
      */
@@ -90,6 +107,7 @@ class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
     {
         $this->arrayScalar = $arrayScalar;
     }
+
     /**
      * @return array<string>|null
      */
@@ -97,6 +115,7 @@ class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
     {
         return $this->arrayScalar;
     }
+
     /**
      * @param array<TestObject>|null $arrayObject
      */
@@ -104,6 +123,7 @@ class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
     {
         $this->arrayObject = $arrayObject;
     }
+
     /**
      * @return array<TestObject>|null
      */
@@ -111,30 +131,37 @@ class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
     {
         return $this->arrayObject;
     }
+
     public function setMapScalar(?TestMapScalar $mapScalar): void
     {
         $this->mapScalar = $mapScalar;
     }
+
     public function getMapScalar(): ?TestMapScalar
     {
         return $this->mapScalar;
     }
+
     public function setMapObject(?TestMapObject $mapObject): void
     {
         $this->mapObject = $mapObject;
     }
+
     public function getMapObject(): ?TestMapObject
     {
         return $this->mapObject;
     }
+
     public function setObject(?TestObject $object): void
     {
         $this->object = $object;
     }
+
     public function getObject(): ?TestObject
     {
         return $this->object;
     }
+
     /**
      * @return \PSX\Record\RecordInterface<mixed>
      */
@@ -156,6 +183,7 @@ class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
         $record->put('object', $this->object);
         return $record;
     }
+
     public function jsonSerialize(): object
     {
         return (object) $this->toRecord()->getAll();

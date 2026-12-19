@@ -6,18 +6,20 @@
 
 namespace Foo\Bar;
 
-
 class MySchema implements \JsonSerializable, \PSX\Record\RecordableInterface
 {
     protected ?\External\Bar\MyType $foo = null;
+
     public function setFoo(?\External\Bar\MyType $foo): void
     {
         $this->foo = $foo;
     }
+
     public function getFoo(): ?\External\Bar\MyType
     {
         return $this->foo;
     }
+
     /**
      * @return \PSX\Record\RecordInterface<mixed>
      */
@@ -28,6 +30,7 @@ class MySchema implements \JsonSerializable, \PSX\Record\RecordableInterface
         $record->put('foo', $this->foo);
         return $record;
     }
+
     public function jsonSerialize(): object
     {
         return (object) $this->toRecord()->getAll();

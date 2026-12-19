@@ -10,6 +10,7 @@ class EntryCollection implements \JsonSerializable, \PSX\Record\RecordableInterf
      * @var array<Entry>|null
      */
     protected ?array $entry = null;
+
     /**
      * @param array<Entry>|null $entry
      */
@@ -17,6 +18,7 @@ class EntryCollection implements \JsonSerializable, \PSX\Record\RecordableInterf
     {
         $this->entry = $entry;
     }
+
     /**
      * @return array<Entry>|null
      */
@@ -24,6 +26,7 @@ class EntryCollection implements \JsonSerializable, \PSX\Record\RecordableInterf
     {
         return $this->entry;
     }
+
     /**
      * @return \PSX\Record\RecordInterface<mixed>
      */
@@ -34,6 +37,7 @@ class EntryCollection implements \JsonSerializable, \PSX\Record\RecordableInterf
         $record->put('entry', $this->entry);
         return $record;
     }
+
     public function jsonSerialize(): object
     {
         return (object) $this->toRecord()->getAll();

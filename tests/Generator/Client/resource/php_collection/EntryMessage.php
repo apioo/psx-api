@@ -6,27 +6,31 @@
 
 namespace Foo\Bar;
 
-
 class EntryMessage implements \JsonSerializable, \PSX\Record\RecordableInterface
 {
     protected ?bool $success = null;
     protected ?string $message = null;
+
     public function setSuccess(?bool $success): void
     {
         $this->success = $success;
     }
+
     public function getSuccess(): ?bool
     {
         return $this->success;
     }
+
     public function setMessage(?string $message): void
     {
         $this->message = $message;
     }
+
     public function getMessage(): ?string
     {
         return $this->message;
     }
+
     /**
      * @return \PSX\Record\RecordInterface<mixed>
      */
@@ -38,6 +42,7 @@ class EntryMessage implements \JsonSerializable, \PSX\Record\RecordableInterface
         $record->put('message', $this->message);
         return $record;
     }
+
     public function jsonSerialize(): object
     {
         return (object) $this->toRecord()->getAll();

@@ -6,27 +6,31 @@
 
 namespace Sdkgen\Client\Tests\Generated;
 
-
 class TestObject implements \JsonSerializable, \PSX\Record\RecordableInterface
 {
     protected ?int $id = null;
     protected ?string $name = null;
+
     public function setId(?int $id): void
     {
         $this->id = $id;
     }
+
     public function getId(): ?int
     {
         return $this->id;
     }
+
     public function setName(?string $name): void
     {
         $this->name = $name;
     }
+
     public function getName(): ?string
     {
         return $this->name;
     }
+
     /**
      * @return \PSX\Record\RecordInterface<mixed>
      */
@@ -38,6 +42,7 @@ class TestObject implements \JsonSerializable, \PSX\Record\RecordableInterface
         $record->put('name', $this->name);
         return $record;
     }
+
     public function jsonSerialize(): object
     {
         return (object) $this->toRecord()->getAll();
