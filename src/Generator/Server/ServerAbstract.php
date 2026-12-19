@@ -219,7 +219,13 @@ abstract class ServerAbstract implements GeneratorInterface
         foreach ($file->getOperations() as $operationName => $operation) {
             $args = [];
             foreach ($operation->getArguments()->getAll() as $argumentName => $argument) {
+                // a query parameter or header can be declared with a different name, i.e. the argument "traceId" which is
+                // transported as "X-Trace-Id", the path always uses the name of the argument as placeholder
                 $rawName = $argumentName;
+                if (in_array($argument->getIn(), [ArgumentInterface::IN_QUERY, ArgumentInterface::IN_HEADER], true) && !empty($argument->getName())) {
+                    $rawName = $argument->getName();
+                }
+
                 $variableName = $this->normalizer->argument($argumentName);
                 $argumentType = $argument->getSchema();
                 $type = $this->newType($argumentType, Type\GeneratorInterface::CONTEXT_SERVER | Type\GeneratorInterface::CONTEXT_REQUEST);
