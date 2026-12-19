@@ -7,6 +7,7 @@ parameters:
 		- src
 		- tests
 	excludePaths:
+		- src/Generator/Server/Template/*
 		- tests/Generator/Client/resource/*
 		- tests/Generator/Markup/resource/*
 		- tests/Generator/Server/resource/*
