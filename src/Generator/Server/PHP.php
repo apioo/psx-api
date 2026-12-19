@@ -303,8 +303,20 @@ class PHP extends ServerAbstract
         $action = '    #[Route(' . var_export($path, true) . ', name: ' . $operationId . ', methods: [' . var_export($operation->getMethod(), true) . '])]' . "\n";
         $action.= '    #[OperationId(' . $operationId . ')]' . "\n";
         $action.= '    #[StatusCode(' . $operation->getReturn()->getCode() . ')]' . "\n";
-        $action.= $this->generateSignature('public function ' . $actionName, $actionParameters, $type) . "\n";
-        $action.= $this->generateCall('return $this->' . $methodName, $names);
+        // these status codes have no response body, the return type of the route only describes the schema for the
+        // specification
+        $empty = in_array($operation->getReturn()->getCode(), [204, 205], true);
+        $actionType = $empty && $type !== 'mixed' ? '?' . ltrim($type, '?') : $type;
+        if ($empty) {
+            $type = 'void';
+        }
+
+        $action.= $this->generateSignature('public function ' . $actionName, $actionParameters, $actionType) . "\n";
+        $action.= $this->generateCall(($empty ? '' : 'return ') . '$this->' . $methodName, $names);
+        if ($empty) {
+            $action.= "\n" . '        // the response has no body' . "\n";
+            $action.= '        return null;' . "\n";
+        }
         $action.= '    }' . "\n";
         $this->actions[] = $action;
 

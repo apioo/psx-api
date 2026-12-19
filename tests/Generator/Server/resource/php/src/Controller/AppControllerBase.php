@@ -67,8 +67,11 @@ abstract class AppControllerBase
         #[Param] string $name,
         #[Param] string $type,
         #[Body] EntryDelete $payload,
-    ): EntryMessage {
-        return $this->delete($name, $type, $payload);
+    ): ?EntryMessage {
+        $this->delete($name, $type, $payload);
+
+        // the response has no body
+        return null;
     }
 
     #[Route('/foo/{name}/{type}', name: 'patch', methods: ['PATCH'])]
@@ -108,7 +111,7 @@ abstract class AppControllerBase
     /**
      * DELETE /foo/{name}/{type}
      */
-    abstract protected function delete(string $name, string $type, EntryDelete $payload): EntryMessage;
+    abstract protected function delete(string $name, string $type, EntryDelete $payload): void;
 
     /**
      * PATCH /foo/{name}/{type}

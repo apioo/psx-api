@@ -49,7 +49,7 @@ class AppController extends AppControllerBase
         throw new NotImplementedException('Not implemented');
     }
 
-    protected function delete(string $name, string $type, EntryDelete $payload): EntryMessage
+    protected function delete(string $name, string $type, EntryDelete $payload): void
     {
         // @TODO implement business logic
         throw new NotImplementedException('Not implemented');
