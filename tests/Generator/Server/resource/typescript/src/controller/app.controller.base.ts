@@ -9,7 +9,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseBoolPipe,
   ParseFloatPipe,
   ParseIntPipe,
   Patch,
@@ -17,6 +16,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { ParseBooleanPipe } from '../parse-boolean.pipe.js';
 import type { Entry } from '../dto/Entry.js';
 import type { EntryCollection } from '../dto/EntryCollection.js';
 import type { EntryCreate } from '../dto/EntryCreate.js';
@@ -33,7 +33,7 @@ export abstract class AppControllerBase {
     @Param('type') type: string,
     @Query('startIndex', new ParseIntPipe({ optional: true })) startIndex: number | undefined,
     @Query('float', new ParseFloatPipe({ optional: true })) float: number | undefined,
-    @Query('boolean', new ParseBoolPipe({ optional: true })) boolean: boolean | undefined,
+    @Query('boolean', ParseBooleanPipe) boolean: boolean | undefined,
     @Query('date') date: string | undefined,
     @Query('datetime') datetime: string | undefined,
     @Query('id', new ParseIntPipe({ optional: true })) argsIdQuery: number | undefined,

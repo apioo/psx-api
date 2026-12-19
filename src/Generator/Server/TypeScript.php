@@ -474,7 +474,8 @@ class TypeScript extends ServerAbstract
     private function addQueryParameter(string $rawName, string $variableName, string $type, PropertyTypeAbstract|ContentType $argumentType): string
     {
         $pipe = $this->getPipe($argumentType);
-        if ($pipe !== null) {
+        // the boolean pipe accepts a missing value, the pipes of NestJS need to be configured for that
+        if ($pipe !== null && $pipe !== 'ParseBooleanPipe') {
             $pipe = 'new ' . $pipe . '({ optional: true })';
         }
 
@@ -629,7 +630,7 @@ class TypeScript extends ServerAbstract
         return match (true) {
             $type instanceof IntegerPropertyType => 'ParseIntPipe',
             $type instanceof NumberPropertyType => 'ParseFloatPipe',
-            $type instanceof BooleanPropertyType => 'ParseBoolPipe',
+            $type instanceof BooleanPropertyType => 'ParseBooleanPipe',
             default => null,
         };
     }
@@ -674,7 +675,7 @@ class TypeScript extends ServerAbstract
 
         $common = array_filter([
             'Body', 'Controller', 'Delete', 'Get', 'Header', 'Headers', 'HttpCode', 'NotImplementedException', 'Param',
-            'ParseBoolPipe', 'ParseFloatPipe', 'ParseIntPipe', 'Patch', 'Post', 'Put', 'Query', 'StreamableFile',
+            'ParseFloatPipe', 'ParseIntPipe', 'Patch', 'Post', 'Put', 'Query', 'StreamableFile',
             'UnsupportedMediaTypeException', 'UploadedFiles',
             'UseInterceptors',
         ], fn(string $name) => preg_match('/(?:@|new |, )' . $name . '\b/', $used) === 1);
@@ -690,6 +691,11 @@ class TypeScript extends ServerAbstract
 
         if ($isUsed('AnyFilesInterceptor')) {
             $result.= 'import { AnyFilesInterceptor } from \'@nestjs/platform-express\';' . "\n";
+        }
+
+        if ($isUsed('ParseBooleanPipe')) {
+            // the pipe is located next to the dto folder
+            $result.= 'import { ParseBooleanPipe } from ' . $this->quote(substr($dtoPath, 0, -3) . 'parse-boolean.pipe.js') . ';' . "\n";
         }
 
         sort($models);
