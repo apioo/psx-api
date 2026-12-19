@@ -25,6 +25,13 @@
             url: url,
             method: '{{ operation.method }}',
             headers: {
+{% if operation.headerNames is not empty %}
+                ...this.parser.query({
+{% for name, realName in operation.headerNames %}
+                    '{{ realName }}': {{ name in reserved ? name ~ '_' : name }},
+{% endfor %}
+                }),
+{% endif %}
 {% if operation.bodyContentShape == 'multipart/form-data' %}
 {% elseif operation.bodyContentType %}
                 'Content-Type': '{{ operation.bodyContentType }}',

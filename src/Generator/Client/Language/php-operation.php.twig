@@ -57,6 +57,16 @@
 {% endif %}
 {% endif %}
         ];
+{% if operation.headerNames is not empty %}
+
+        foreach ($this->parser->query([
+{% for name, realName in operation.headerNames %}
+            '{{ realName|replace({'\\': '\\\\', "'": "\\'"}) }}' => ${{ name in reserved ? name ~ '_' : name }},
+{% endfor %}
+        ]) as $headerName => $headerValue) {
+            $options['headers'][$headerName] = $headerValue;
+        }
+{% endif %}
 
         try {
             $response = $this->httpClient->request('{{ operation.method }}', $url, $options);

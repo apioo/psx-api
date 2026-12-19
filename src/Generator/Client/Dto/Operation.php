@@ -44,6 +44,7 @@ class Operation
         public ?string $bodyContentType,
         public ?string $bodyContentShape,
         public array $imports,
+        public array $headerNames = [],
     )
     {
     }

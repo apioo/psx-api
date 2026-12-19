@@ -145,6 +145,7 @@ class LanguageBuilder
             $imports = [];
             $path = $pathNames = [];
             $query = $queryNames = $queryStructNames = [];
+            $header = $headerNames = [];
             $body = $bodyName = $bodyContentType = $bodyContentShape = null;
             foreach ($operation->getArguments()->getAll() as $name => $argument) {
                 $realName = $argument->getName();
@@ -162,6 +163,9 @@ class LanguageBuilder
                     if ($argument->getSchema() instanceof ReferencePropertyType) {
                         $queryStructNames[] = $realName;
                     }
+                } elseif ($argument->getIn() === ArgumentInterface::IN_HEADER) {
+                    $header[$normalized] = new Dto\Argument($argument->getIn(), $this->newType($argument->getSchema(), true, $definitions, Type\GeneratorInterface::CONTEXT_CLIENT | Type\GeneratorInterface::CONTEXT_REQUEST));
+                    $headerNames[$normalized] = $realName;
                 } elseif ($argument->getIn() === ArgumentInterface::IN_BODY) {
                     $body = new Dto\Argument($argument->getIn(), $this->newType($argument->getSchema(), false, $definitions, Type\GeneratorInterface::CONTEXT_CLIENT | Type\GeneratorInterface::CONTEXT_REQUEST));
                     $bodyName = $normalized;
@@ -184,7 +188,8 @@ class LanguageBuilder
                 $bodyContentShape = null;
             }
 
-            $arguments = array_merge($path, $bodyName !== null && $body !== null ? [$bodyName => $body] : [], $query);
+            // headers are the last arguments, so that existing calls of the optional arguments keep working
+            $arguments = array_merge($path, $bodyName !== null && $body !== null ? [$bodyName => $body] : [], $query, $header);
 
             $return = null;
             if (in_array($operation->getReturn()->getCode(), [200, 201, 202])) {
@@ -248,7 +253,8 @@ class LanguageBuilder
                 $bodyName,
                 $bodyContentType,
                 $bodyContentShape,
-                $imports
+                $imports,
+                $headerNames
             );
         }
 
