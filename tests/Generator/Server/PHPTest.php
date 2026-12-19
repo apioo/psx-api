@@ -42,8 +42,20 @@ class PHPTest extends GeneratorTestCase
 
         $this->writeChunksToFolder($result, $target);
 
-        $this->assertFileExists($target . '/Controller/App.php');
-        $this->assertFileExists($target . '/Model/Entry.php');
+        $this->assertFileExists($target . '/src/Controller/AppController.php');
+        $this->assertFileExists($target . '/src/Model/Entry.php');
+        $this->assertFileExists($target . '/composer.json');
+        $this->assertFileExists($target . '/bin/console');
+        $this->assertFileExists($target . '/config/routes.yaml');
+        $this->assertFileExists($target . '/public/index.php');
+        $this->assertFileExists($target . '/src/Kernel.php');
+        $this->assertFileExists($target . '/.env');
+        $this->assertFileExists($target . '/phpunit.xml.dist');
+        $this->assertFileExists($target . '/tests/ApplicationTest.php');
+
+        foreach ($generator->getScaffoldFiles() as $file) {
+            $this->assertFileExists($target . '/' . $file);
+        }
     }
 
     public function testGenerateCollection()
@@ -55,10 +67,10 @@ class PHPTest extends GeneratorTestCase
 
         $this->writeChunksToFolder($result, $target);
 
-        $this->assertFileExists($target . '/Controller/Foo/Bar.php');
-        $this->assertFileExists($target . '/Controller/Foo/Baz.php');
-        $this->assertFileExists($target . '/Controller/Bar.php');
-        $this->assertFileExists($target . '/Model/Entry.php');
+        $this->assertFileExists($target . '/src/Controller/Foo/BarController.php');
+        $this->assertFileExists($target . '/src/Controller/Foo/BazController.php');
+        $this->assertFileExists($target . '/src/Controller/BarController.php');
+        $this->assertFileExists($target . '/src/Model/Entry.php');
     }
 
     public function testGenerateContentType()
@@ -70,6 +82,6 @@ class PHPTest extends GeneratorTestCase
 
         $this->writeChunksToFolder($result, $target);
 
-        $this->assertFileExists($target . '/Controller/App.php');
+        $this->assertFileExists($target . '/src/Controller/AppController.php');
     }
 }

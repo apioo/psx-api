@@ -1,0 +1,3 @@
+psx_api:
+    # the public url of your API, this is used i.e. to generate client SDKs
+    base_url: 'http://127.0.0.1:8000'
