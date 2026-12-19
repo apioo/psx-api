@@ -22,12 +22,12 @@ class Client extends ClientAbstract
      * @param float|null $float
      * @param bool|null $boolean
      * @param \PSX\DateTime\LocalDate|null $date
-     * @param \PSX\DateTime\LocalDateTime|null $datetime
+     * @param \PSX\DateTime\OffsetDateTime|null $datetime
      * @param Entry|null $args
      * @return EntryCollection
      * @throws ClientException
      */
-    public function get(string $name, string $type, ?int $startIndex = null, ?float $float = null, ?bool $boolean = null, ?\PSX\DateTime\LocalDate $date = null, ?\PSX\DateTime\LocalDateTime $datetime = null, ?Entry $args = null): EntryCollection
+    public function get(string $name, string $type, ?int $startIndex = null, ?float $float = null, ?bool $boolean = null, ?\PSX\DateTime\LocalDate $date = null, ?\PSX\DateTime\OffsetDateTime $datetime = null, ?Entry $args = null): EntryCollection
     {
         $url = $this->parser->url('/foo/:name/:type', [
             'name' => $name,

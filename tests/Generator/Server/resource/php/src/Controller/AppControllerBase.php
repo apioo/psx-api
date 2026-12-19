@@ -19,7 +19,7 @@ use PSX\Api\Attribute\Param;
 use PSX\Api\Attribute\Query;
 use PSX\Api\Attribute\StatusCode;
 use PSX\DateTime\LocalDate;
-use PSX\DateTime\LocalDateTime;
+use PSX\DateTime\OffsetDateTime;
 use PSX\Record\Record;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -35,7 +35,7 @@ abstract class AppControllerBase
         #[Query] ?float $float,
         #[Query] ?bool $boolean,
         #[Query] ?LocalDate $date,
-        #[Query] ?LocalDateTime $datetime,
+        #[Query] ?OffsetDateTime $datetime,
         #[Query] ?Entry $args,
     ): EntryCollection {
         return $this->get($name, $type, $startIndex, $float, $boolean, $date, $datetime, $args);
@@ -94,7 +94,7 @@ abstract class AppControllerBase
         ?float $float,
         ?bool $boolean,
         ?LocalDate $date,
-        ?LocalDateTime $datetime,
+        ?OffsetDateTime $datetime,
         ?Entry $args,
     ): EntryCollection;
 

@@ -15,7 +15,7 @@ use App\Model\EntryCreate;
 use App\Model\EntryDelete;
 use App\Model\EntryMessage;
 use PSX\DateTime\LocalDate;
-use PSX\DateTime\LocalDateTime;
+use PSX\DateTime\OffsetDateTime;
 use PSX\Http\Exception\NotImplementedException;
 use PSX\Record\Record;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -30,7 +30,7 @@ class AppController extends AppControllerBase
         ?float $float,
         ?bool $boolean,
         ?LocalDate $date,
-        ?LocalDateTime $datetime,
+        ?OffsetDateTime $datetime,
         ?Entry $args,
     ): EntryCollection {
         // @TODO implement business logic

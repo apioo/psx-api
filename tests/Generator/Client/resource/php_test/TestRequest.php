@@ -13,7 +13,7 @@ class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
     protected ?string $string = null;
     protected ?bool $bool = null;
     protected ?\PSX\DateTime\LocalDate $dateString = null;
-    protected ?\PSX\DateTime\LocalDateTime $dateTimeString = null;
+    protected ?\PSX\DateTime\OffsetDateTime $dateTimeString = null;
     protected ?\PSX\DateTime\LocalTime $timeString = null;
 
     /**
@@ -80,12 +80,12 @@ class TestRequest implements \JsonSerializable, \PSX\Record\RecordableInterface
         return $this->dateString;
     }
 
-    public function setDateTimeString(?\PSX\DateTime\LocalDateTime $dateTimeString): void
+    public function setDateTimeString(?\PSX\DateTime\OffsetDateTime $dateTimeString): void
     {
         $this->dateTimeString = $dateTimeString;
     }
 
-    public function getDateTimeString(): ?\PSX\DateTime\LocalDateTime
+    public function getDateTimeString(): ?\PSX\DateTime\OffsetDateTime
     {
         return $this->dateTimeString;
     }

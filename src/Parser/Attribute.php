@@ -20,6 +20,7 @@
 
 namespace PSX\Api\Parser;
 
+use PSX\DateTime\OffsetDateTime;
 use Psr\Http\Message\StreamInterface;
 use PSX\Api\Attribute as Attr;
 use PSX\Api\Attribute\ParamAbstract;
@@ -522,7 +523,7 @@ class Attribute implements ParserInterface
             'bool' => [$name, Type::BOOLEAN, ''],
             'mixed' => [$name, Type::ANY, ''],
             LocalDate::class => [$name, Type::STRING, '', Format::DATE],
-            LocalDateTime::class, \DateTimeInterface::class, \DateTimeImmutable::class, \DateTime::class => [$name, Type::STRING, '', Format::DATETIME],
+            OffsetDateTime::class, LocalDateTime::class, \DateTimeInterface::class, \DateTimeImmutable::class, \DateTime::class => [$name, Type::STRING, '', Format::DATETIME],
             LocalTime::class => [$name, Type::STRING, '', Format::TIME],
             default => null,
         };

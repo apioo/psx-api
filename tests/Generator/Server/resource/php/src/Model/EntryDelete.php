@@ -13,7 +13,7 @@ class EntryDelete implements \JsonSerializable, \PSX\Record\RecordableInterface
     protected ?int $id = null;
     protected ?int $userId = null;
     protected ?string $title = null;
-    protected ?\PSX\DateTime\LocalDateTime $date = null;
+    protected ?\PSX\DateTime\OffsetDateTime $date = null;
 
     public function setId(?int $id): void
     {
@@ -45,12 +45,12 @@ class EntryDelete implements \JsonSerializable, \PSX\Record\RecordableInterface
         return $this->title;
     }
 
-    public function setDate(?\PSX\DateTime\LocalDateTime $date): void
+    public function setDate(?\PSX\DateTime\OffsetDateTime $date): void
     {
         $this->date = $date;
     }
 
-    public function getDate(): ?\PSX\DateTime\LocalDateTime
+    public function getDate(): ?\PSX\DateTime\OffsetDateTime
     {
         return $this->date;
     }
