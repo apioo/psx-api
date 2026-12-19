@@ -41,8 +41,14 @@ class TypeScriptTest extends GeneratorTestCase
 
         $this->writeChunksToFolder($result, $target);
 
-        $this->assertFileExists($target . '/controller/app.controller.ts');
-        $this->assertFileExists($target . '/dto/Entry.ts');
+        $this->assertFileExists($target . '/src/controller/app.controller.ts');
+        $this->assertFileExists($target . '/src/dto/Entry.ts');
+        $this->assertFileExists($target . '/src/controller/app.controller.base.ts');
+        $this->assertFileExists($target . '/package.json');
+
+        foreach ($generator->getScaffoldFiles() as $file) {
+            $this->assertFileExists($target . '/' . $file);
+        }
     }
 
     public function testGenerateCollection()
@@ -54,10 +60,10 @@ class TypeScriptTest extends GeneratorTestCase
 
         $this->writeChunksToFolder($result, $target);
 
-        $this->assertFileExists($target . '/controller/foo/bar.controller.ts');
-        $this->assertFileExists($target . '/controller/foo/baz.controller.ts');
-        $this->assertFileExists($target . '/controller/bar.controller.ts');
-        $this->assertFileExists($target . '/dto/Entry.ts');
+        $this->assertFileExists($target . '/src/controller/foo/bar.controller.ts');
+        $this->assertFileExists($target . '/src/controller/foo/baz.controller.ts');
+        $this->assertFileExists($target . '/src/controller/bar.controller.ts');
+        $this->assertFileExists($target . '/src/dto/Entry.ts');
     }
 
     public function testGenerateContentType()
@@ -69,6 +75,6 @@ class TypeScriptTest extends GeneratorTestCase
 
         $this->writeChunksToFolder($result, $target);
 
-        $this->assertFileExists($target . '/controller/app.controller.ts');
+        $this->assertFileExists($target . '/src/controller/app.controller.ts');
     }
 }
