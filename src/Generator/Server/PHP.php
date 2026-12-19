@@ -306,6 +306,18 @@ class PHP extends ServerAbstract
         // these status codes have no response body, the return type of the route only describes the schema for the
         // specification
         $empty = in_array($operation->getReturn()->getCode(), [204, 205], true);
+        // a string or stream is described by the return type as text or binary, every other content type i.e. XML needs to
+        // be declared
+        if (!$empty && $returnType instanceof ContentType) {
+            $default = match (true) {
+                $type === 'string' => ContentType::TEXT,
+                str_ends_with($type, 'StreamInterface') => ContentType::BINARY,
+                default => null,
+            };
+            if ($default !== null && (string) $returnType !== $default) {
+                $action.= '    #[Outgoing(' . $operation->getReturn()->getCode() . ', ' . var_export((string) $returnType, true) . ')]' . "\n";
+            }
+        }
         $actionType = $empty && $type !== 'mixed' ? '?' . ltrim($type, '?') : $type;
         if ($empty) {
             $type = 'void';
@@ -413,6 +425,7 @@ class PHP extends ServerAbstract
             '#[Body' => 'PSX\Api\Attribute\Body',
             '#[Header' => 'PSX\Api\Attribute\Header',
             '#[OperationId' => 'PSX\Api\Attribute\OperationId',
+            '#[Outgoing' => 'PSX\Api\Attribute\Outgoing',
             '#[Param' => 'PSX\Api\Attribute\Param',
             '#[Query' => 'PSX\Api\Attribute\Query',
             '#[StatusCode' => 'PSX\Api\Attribute\StatusCode',

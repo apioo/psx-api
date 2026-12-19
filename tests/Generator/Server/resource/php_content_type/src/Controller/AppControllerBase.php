@@ -10,6 +10,7 @@ namespace App\Controller;
 
 use PSX\Api\Attribute\Body;
 use PSX\Api\Attribute\OperationId;
+use PSX\Api\Attribute\Outgoing;
 use PSX\Api\Attribute\StatusCode;
 use PSX\Data\Body\Form;
 use PSX\Data\Body\Json;
@@ -62,6 +63,7 @@ abstract class AppControllerBase
     #[Route('/xml', name: 'xml', methods: ['POST'])]
     #[OperationId('xml')]
     #[StatusCode(200)]
+    #[Outgoing(200, 'application/xml')]
     public function handleXml(#[Body] string $body): string
     {
         return $this->xml($body);
