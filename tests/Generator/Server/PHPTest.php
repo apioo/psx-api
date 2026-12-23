@@ -43,6 +43,8 @@ class PHPTest extends GeneratorTestCase
         $this->writeChunksToFolder($result, $target);
 
         $this->assertFileExists($target . '/src/Controller/AppController.php');
+        $this->assertFileExists($target . '/src/Service/AppService.php');
+        $this->assertFileDoesNotExist($target . '/src/Controller/AppControllerBase.php');
         $this->assertFileExists($target . '/src/Model/Entry.php');
         $this->assertFileExists($target . '/composer.json');
         $this->assertFileExists($target . '/bin/console');
@@ -70,6 +72,8 @@ class PHPTest extends GeneratorTestCase
         $this->assertFileExists($target . '/src/Controller/Foo/BarController.php');
         $this->assertFileExists($target . '/src/Controller/Foo/BazController.php');
         $this->assertFileExists($target . '/src/Controller/BarController.php');
+        $this->assertFileExists($target . '/src/Service/Foo/BarService.php');
+        $this->assertFileExists($target . '/src/Service/BarService.php');
         $this->assertFileExists($target . '/src/Model/Entry.php');
     }
 

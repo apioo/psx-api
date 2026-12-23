@@ -5,3 +5,6 @@ services:
 
     My\App\Controller\:
         resource: '../src/Controller/'
+
+    My\App\Service\:
+        resource: '../src/Service/'

@@ -37,10 +37,10 @@ use PSX\Schema\Type\ReferencePropertyType;
 /**
  * PHP
  *
- * The generated controllers use Symfony and the psx/api-bundle. Every controller consists of two files: the
- * "ControllerBase" file is always generated and contains the routes and the mapping of all arguments, it delegates every
- * operation to an abstract method. The "Controller" file extends this class, you only need to add your business logic to
- * its methods.
+ * The generated controllers use Symfony and the psx/api-bundle. Every controller is always generated and contains the
+ * routes and the mapping of all arguments, it gets a service injected and delegates every operation to a method of it.
+ * The service lives in the "Service" folder beside the "Controller" folder, it is only scaffolded and contains your
+ * business logic.
  *
  * The result is a complete Symfony application, after "composer install" the "public" folder can be served.
  *
@@ -86,7 +86,7 @@ class PHP extends ServerAbstract
     private array $actions = [];
 
     /**
-     * @var list<array{declaration: string, implementation: string}> methods of the current controller
+     * @var list<array{comment: string, implementation: string}> methods of the service of the current controller
      */
     private array $stubs = [];
 
@@ -134,7 +134,8 @@ class PHP extends ServerAbstract
     }
 
     /**
-     * Returns the files of the last generated server which contain user code. These files are only a scaffold, so the
+     * Returns the files of the last generated server which contain user code, i.e. the services with the business
+     * logic and the project files. These files are only a scaffold, so the
      * code which writes the result must not overwrite them if they already exist, otherwise a regeneration would discard
      * your changes. All other files are always generated from the specification and are safe to overwrite.
      *
@@ -151,10 +152,18 @@ class PHP extends ServerAbstract
     private function appendGeneratedFiles(Chunks $chunks): void
     {
         foreach ($this->generatedFiles as $file) {
-            $folder = $chunks->findByPath(implode('/', $file['path']));
-            if ($folder instanceof Chunks) {
-                $folder->append($file['name'], $file['content']);
+            $folder = $chunks;
+            foreach ($file['path'] as $name) {
+                $child = $folder->getChunk($name);
+                if (!$child instanceof Chunks) {
+                    $child = new Chunks();
+                    $folder->append($name, $child);
+                }
+
+                $folder = $child;
             }
+
+            $folder->append($file['name'], $file['content']);
         }
     }
 
@@ -207,13 +216,18 @@ class PHP extends ServerAbstract
             return '<?php' . "\n" . $this->generatedComment($identifier) . "\n" . 'declare(strict_types=1);' . "\n\n" . $code . "\n";
         }
 
+        return '<?php' . "\n" . $this->generatedComment($identifier) . "\n" . $code;
+    }
+
+    private function scaffoldComment(string $identifier): string
+    {
         $comment = '/**' . "\n";
         $comment.= ' * ' . $identifier . ' was scaffolded by SDKgen, add your business logic to the methods.' . "\n";
         $comment.= ' * A regeneration must not overwrite this file.' . "\n";
         $comment.= ' * @see https://sdkgen.app' . "\n";
         $comment.= ' */' . "\n";
 
-        return '<?php' . "\n" . $comment . "\n" . $code;
+        return $comment;
     }
 
     protected function buildControllerFileName(string $name): string
@@ -236,28 +250,31 @@ class PHP extends ServerAbstract
         }
 
         $namespace = implode('\\', array_merge([$this->getNamespace(), 'Controller'], $folders));
+        $serviceNamespace = implode('\\', array_merge([$this->getNamespace(), 'Service'], $folders));
 
         $class = $this->buildControllerFileName($file->getName());
-        $path = array_merge([$this->getControllerPath()], $folders);
+        $service = $this->normalizer->class($file->getName()) . 'Service';
+        $servicePath = array_merge(['src/Service'], $folders);
 
-        $baseBody = implode("\n", $this->actions) . "\n" . implode("\n", array_column($this->stubs, 'declaration'));
-        $body = implode("\n", array_column($this->stubs, 'implementation'));
-
-        $base = '<?php' . "\n" . $this->generatedComment($file->getName()) . "\n";
-        $base.= $this->generateClass($namespace, 'abstract class ' . $class . 'Base', $baseBody);
+        $serviceBody = implode("\n", array_map(fn(array $stub) => $stub['comment'] . $stub['implementation'], $this->stubs));
 
         $this->generatedFiles[] = [
-            'path' => $path,
-            'name' => $class . 'Base.' . $this->getFileExtension(),
-            'content' => $base,
+            'path' => $servicePath,
+            'name' => $service . '.' . $this->getFileExtension(),
+            'content' => '<?php' . "\n" . $this->scaffoldComment($service) . "\n" . $this->generateClass($serviceNamespace, 'class ' . $service, $serviceBody),
         ];
 
-        $this->scaffoldFiles[] = implode('/', $path) . '/' . $class . '.' . $this->getFileExtension();
+        $this->scaffoldFiles[] = implode('/', $servicePath) . '/' . $service . '.' . $this->getFileExtension();
+
+        $body = '    public function __construct(private readonly \\' . $serviceNamespace . '\\' . $service . ' $service)' . "\n";
+        $body.= '    {' . "\n";
+        $body.= '    }' . "\n\n";
+        $body.= implode("\n", $this->actions);
 
         $this->actions = [];
         $this->stubs = [];
 
-        return $this->generateClass($namespace, '#[AsController]' . "\n" . 'class ' . $class . ' extends ' . $class . 'Base', $body);
+        return $this->generateClass($namespace, '#[AsController]' . "\n" . 'class ' . $class, $body);
     }
 
     protected function generateFooter(File $file): string
@@ -324,7 +341,7 @@ class PHP extends ServerAbstract
         }
 
         $action.= $this->generateSignature('public function ' . $actionName, $actionParameters, $actionType) . "\n";
-        $action.= $this->generateCall(($empty ? '' : 'return ') . '$this->' . $methodName, $names);
+        $action.= $this->generateCall(($empty ? '' : 'return ') . '$this->service->' . $methodName, $names);
         if ($empty) {
             $action.= "\n" . '        // the response has no body' . "\n";
             $action.= '        return null;' . "\n";
@@ -345,13 +362,13 @@ class PHP extends ServerAbstract
         }
         $comment.= '     */' . "\n";
 
-        $implementation = $this->generateSignature('protected function ' . $methodName, $parameters, $type) . "\n";
+        $implementation = $this->generateSignature('public function ' . $methodName, $parameters, $type) . "\n";
         $implementation.= '        // @TODO implement business logic' . "\n";
         $implementation.= '        throw new NotImplementedException(\'Not implemented\');' . "\n";
         $implementation.= '    }' . "\n";
 
         $this->stubs[] = [
-            'declaration' => $comment . $this->generateSignature('abstract protected function ' . $methodName, $parameters, $type, false) . "\n",
+            'comment' => $comment,
             'implementation' => $implementation,
         ];
 
