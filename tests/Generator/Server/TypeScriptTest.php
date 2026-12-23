@@ -43,7 +43,8 @@ class TypeScriptTest extends GeneratorTestCase
 
         $this->assertFileExists($target . '/src/controller/app.controller.ts');
         $this->assertFileExists($target . '/src/dto/Entry.ts');
-        $this->assertFileExists($target . '/src/controller/app.controller.base.ts');
+        $this->assertFileExists($target . '/src/service/app.service.ts');
+        $this->assertFileDoesNotExist($target . '/src/controller/app.controller.base.ts');
         $this->assertFileExists($target . '/package.json');
 
         foreach ($generator->getScaffoldFiles() as $file) {
@@ -63,6 +64,8 @@ class TypeScriptTest extends GeneratorTestCase
         $this->assertFileExists($target . '/src/controller/foo/bar.controller.ts');
         $this->assertFileExists($target . '/src/controller/foo/baz.controller.ts');
         $this->assertFileExists($target . '/src/controller/bar.controller.ts');
+        $this->assertFileExists($target . '/src/service/foo/bar.service.ts');
+        $this->assertFileExists($target . '/src/service/bar.service.ts');
         $this->assertFileExists($target . '/src/dto/Entry.ts');
     }
 

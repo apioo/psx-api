@@ -40,11 +40,10 @@ use PSX\Schema\Type\StructDefinitionType;
 /**
  * TypeScript
  *
- * The generated server is a NestJS application. Every controller consists of two files: the "controller.base" file is
- * always generated and contains the routes and the mapping of all arguments, it delegates every operation to an abstract
- * method. The "controller" file extends this class, you only need to add your business logic to its methods.
- * The models are interfaces, request bodies are validated at runtime by the Zod schemas of the
- * "controller.base" file.
+ * The generated server is a NestJS application. Every controller is always generated and contains the routes and the
+ * mapping of all arguments, it gets a service injected and delegates every operation to a method of it. The service
+ * lives in the "service" folder beside the "controller" folder, it is only scaffolded and contains your business logic.
+ * The models are interfaces, request bodies are validated at runtime by the Zod schemas of the controller.
  *
  * @author  Christoph Kappestein <christoph.kappestein@gmail.com>
  * @license http://www.apache.org/licenses/LICENSE-2.0
@@ -108,6 +107,11 @@ class TypeScript extends ServerAbstract
     private array $controllers = [];
 
     /**
+     * @var array<string, string> import path of every service class
+     */
+    private array $services = [];
+
+    /**
      * @var list<string> files which contain user code
      */
     private array $scaffoldFiles = [];
@@ -126,6 +130,7 @@ class TypeScript extends ServerAbstract
         $this->methods = [];
         $this->generatedFiles = [];
         $this->controllers = [];
+        $this->services = [];
         $this->scaffoldFiles = [];
 
         $chunks = parent::generate($specification);
@@ -141,7 +146,8 @@ class TypeScript extends ServerAbstract
     }
 
     /**
-     * Returns the files of the last generated server which contain user code. These files are only a scaffold, so the
+     * Returns the files of the last generated server which contain user code, i.e. the services with the business
+     * logic and the project files. These files are only a scaffold, so the
      * code which writes the result must not overwrite them if they already exist, otherwise a regeneration would discard
      * your changes. All other files are always generated from the specification and are safe to overwrite.
      *
@@ -194,13 +200,18 @@ class TypeScript extends ServerAbstract
             return $this->generatedComment($identifier) . "\n" . $code;
         }
 
+        return $this->generatedComment($identifier) . "\n" . $code;
+    }
+
+    private function scaffoldComment(string $identifier): string
+    {
         $comment = '/**' . "\n";
         $comment.= ' * ' . $identifier . ' was scaffolded by SDKgen, add your business logic to the methods.' . "\n";
         $comment.= ' * A regeneration must not overwrite this file.' . "\n";
         $comment.= ' * {@link https://sdkgen.app}' . "\n";
         $comment.= ' */' . "\n";
 
-        return $comment . "\n" . $code;
+        return $comment;
     }
 
     protected function buildControllerFileName(string $name): string
@@ -225,50 +236,52 @@ class TypeScript extends ServerAbstract
         }
 
         // the folders are part of the class name, so that every controller has a unique name
-        $class = implode('', array_map(fn(string $name) => $this->normalizer->class($name), $names)) . 'Controller';
+        $name = implode('', array_map(fn(string $name) => $this->normalizer->class($name), $names));
+        $class = $name . 'Controller';
+        $serviceClass = $name . 'Service';
         $fileName = $this->buildControllerFileName($file->getName());
+        $serviceFileName = $this->kebabCase($file->getName()) . '.service';
         $dtoPath = str_repeat('../', count($folders) + 1) . 'dto';
         $path = array_merge(['src', 'controller'], $folders);
+        $servicePath = array_merge(['src', 'service'], $folders);
 
         $actions = [];
-        $declarations = [];
         $implementations = [];
         foreach ($this->methods as $method) {
-            $result = 'Promise<' . $method['type'] . '>';
-
             $actions[] = $method['action'];
 
-            $declaration = $method['comment'];
-            $declaration.= $this->generateSignature('protected abstract ' . $method['name'], $method['parameters'], $result) . ';' . "\n";
-            $declarations[] = $declaration;
-
-            $implementation = $this->generateSignature('protected override async ' . $method['name'], $method['parameters'], $result) . ' {' . "\n";
+            $implementation = $method['comment'];
+            $implementation.= $this->generateSignature('async ' . $method['name'], $method['parameters'], 'Promise<' . $method['type'] . '>') . ' {' . "\n";
             $implementation.= '    // @TODO implement business logic' . "\n";
             $implementation.= '    throw new NotImplementedException();' . "\n";
             $implementation.= '  }' . "\n";
             $implementations[] = $implementation;
         }
 
-        $body = implode("\n", $implementations);
+        $service = '@Injectable()' . "\n" . 'export class ' . $serviceClass . ' {' . "\n" . implode("\n", $implementations) . '}' . "\n";
 
-        $base = 'export abstract class ' . $class . 'Base {' . "\n" . implode("\n", $actions) . "\n" . implode("\n", $declarations) . '}' . "\n";
+        $this->generatedFiles[] = [
+            'path' => $servicePath,
+            'name' => $serviceFileName . '.ts',
+            'content' => $this->scaffoldComment($serviceFileName) . "\n" . $this->generateImports($service, $imports, $dtoPath) . $service,
+        ];
+
+        $this->services[$serviceClass] = './' . implode('/', array_merge($folders, [$serviceFileName])) . '.js';
+        $this->scaffoldFiles[] = implode('/', $servicePath) . '/' . $serviceFileName . '.ts';
+
+        $controller = '@Controller()' . "\n" . 'export class ' . $class . ' {' . "\n";
+        $controller.= '  constructor(private readonly service: ' . $serviceClass . ') {}' . "\n\n";
+        $controller.= implode("\n", $actions) . '}' . "\n";
         // the schemas are declared above the class since the decorators of the class use them
         $schemas = $this->schemas?->flush() ?? '';
         if ($schemas !== '') {
-            $base = $schemas . "\n" . $base;
+            $controller = $schemas . "\n" . $controller;
         }
 
-        $this->generatedFiles[] = [
-            'path' => $path,
-            'name' => $fileName . '.base.ts',
-            'content' => $this->generatedComment($file->getName()) . "\n" . $this->generateImports($base, $imports, $dtoPath) . $base,
-        ];
-
-        $controller = '@Controller()' . "\n" . 'export class ' . $class . ' extends ' . $class . 'Base {' . "\n" . $body . '}' . "\n";
-        $header = $this->generateImports($controller, $imports, $dtoPath, [$class . 'Base' => './' . $fileName . '.base.js']);
+        $serviceImport = substr($dtoPath, 0, -3) . 'service/' . implode('/', array_merge($folders, [$serviceFileName])) . '.js';
+        $header = $this->generateImports($controller, $imports, $dtoPath, [$serviceClass => $serviceImport]);
 
         $this->controllers[$class] = './' . implode('/', array_merge($folders, [$fileName])) . '.js';
-        $this->scaffoldFiles[] = implode('/', $path) . '/' . $fileName . '.ts';
 
         $this->methods = [];
 
@@ -380,7 +393,7 @@ class TypeScript extends ServerAbstract
         $parameters = array_map(fn(array $argument) => $argument['name'] . ': ' . $argument['type'], $this->arguments);
         $values = array_column($this->arguments, 'value');
 
-        $call = ['call', 'this.' . $methodName . '(', $values];
+        $call = ['call', 'this.service.' . $methodName . '(', $values];
         $names = array_column($this->parameters, 'name');
         $guard = $this->guard;
         $this->resetMethod();
@@ -611,27 +624,43 @@ class TypeScript extends ServerAbstract
     private function appendGeneratedFiles(Chunks $chunks): void
     {
         foreach ($this->generatedFiles as $file) {
-            $folder = $chunks->findByPath(implode('/', $file['path']));
-            if ($folder instanceof Chunks) {
-                $folder->append($file['name'], $file['content']);
+            $folder = $chunks;
+            foreach ($file['path'] as $name) {
+                $child = $folder->getChunk($name);
+                if (!$child instanceof Chunks) {
+                    $child = new Chunks();
+                    $folder->append($name, $child);
+                }
+
+                $folder = $child;
             }
+
+            $folder->append($file['name'], $file['content']);
         }
 
         $controllers = $chunks->findByPath($this->getControllerPath());
         if ($controllers instanceof Chunks) {
-            $controllers->append('index.ts', $this->generateIndex());
+            $controllers->append('index.ts', $this->generateIndex('controllers', $this->controllers));
+        }
+
+        $services = $chunks->findByPath('src/service');
+        if ($services instanceof Chunks) {
+            $services->append('index.ts', $this->generateIndex('services', $this->services));
         }
     }
 
-    private function generateIndex(): string
+    /**
+     * @param array<string, string> $classes
+     */
+    private function generateIndex(string $name, array $classes): string
     {
         $code = $this->generatedComment('index') . "\n";
-        foreach ($this->controllers as $class => $path) {
+        foreach ($classes as $class => $path) {
             $code.= 'import { ' . $class . ' } from ' . $this->quote($path) . ';' . "\n";
         }
 
-        $code.= "\n" . 'export const controllers = [' . "\n";
-        foreach (array_keys($this->controllers) as $class) {
+        $code.= "\n" . 'export const ' . $name . ' = [' . "\n";
+        foreach (array_keys($classes) as $class) {
             $code.= '  ' . $class . ',' . "\n";
         }
         $code.= '];' . "\n";
@@ -688,7 +717,7 @@ class TypeScript extends ServerAbstract
         $isUsed = fn(string $name) => preg_match('/(?<![\w.])' . $name . '\b/', $used) === 1;
 
         $common = array_filter([
-            'Body', 'Controller', 'Delete', 'Get', 'Header', 'Headers', 'HttpCode', 'NotImplementedException', 'Param',
+            'Body', 'Controller', 'Delete', 'Get', 'Header', 'Headers', 'HttpCode', 'Injectable', 'NotImplementedException', 'Param',
             'ParseFloatPipe', 'ParseIntPipe', 'Patch', 'Post', 'Put', 'Query', 'StreamableFile',
             'UnsupportedMediaTypeException', 'UploadedFiles',
             'UseInterceptors',
