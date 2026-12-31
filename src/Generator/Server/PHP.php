@@ -190,7 +190,7 @@ class PHP extends ServerAbstract
     protected function newGenerator(): SchemaGeneratorInterface
     {
         $config = new Generator\Config();
-        $config->put(Generator\Config::NAMESPACE, $this->getNamespace() . '\\Model');
+        $config->put(Generator\Config::NAMESPACE_NAME, $this->getNamespace() . '\\Model');
 
         return new Generator\Php($config);
     }

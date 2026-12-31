@@ -69,7 +69,7 @@ abstract class ServerAbstract implements GeneratorInterface
     public function __construct(?string $baseUrl = null, ?Generator\Config $config = null)
     {
         $this->baseUrl = $baseUrl;
-        $this->namespace = $config?->get(Generator\Config::NAMESPACE);
+        $this->namespace = $config?->get(Generator\Config::NAMESPACE_NAME);
         $this->config = $config;
 
         $this->engine = $this->newTemplateEngine();
