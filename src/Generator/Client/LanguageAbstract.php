@@ -68,7 +68,7 @@ abstract class LanguageAbstract implements GeneratorInterface, ConfigurationAwar
     public function __construct(?string $baseUrl = null, ?Generator\Config $config = null)
     {
         $this->baseUrl = $baseUrl;
-        $this->namespace = $config?->get(Generator\Config::NAMESPACE);
+        $this->namespace = $config?->get(Generator\Config::NAMESPACE_NAME);
         $this->mapping = (array) $config?->get(Generator\Config::MAPPING);
         $this->config = $config;
         $this->engine = $this->newTemplateEngine();
